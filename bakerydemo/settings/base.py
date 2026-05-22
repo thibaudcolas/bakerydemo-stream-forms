@@ -67,6 +67,7 @@ INSTALLED_APPS = [
     "modelcluster",
     "taggit",
     "wagtailfontawesomesvg",
+    "wagtail_flexible_forms",
     # Uncomment to enable django-debug-toolbar
     # "debug_toolbar",
     "django_extensions",

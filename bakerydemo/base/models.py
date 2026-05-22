@@ -21,6 +21,7 @@ from wagtail.contrib.settings.models import (
     register_setting,
 )
 from wagtail.fields import RichTextField, StreamField
+from wagtail.blocks import RichTextBlock
 from wagtail.images.models import Image
 from wagtail.models import (
     Collection,
@@ -35,6 +36,13 @@ from wagtail.models import (
     WorkflowMixin,
 )
 from wagtail.search import index
+
+from wagtail_flexible_forms import blocks as wff_blocks
+from wagtail_flexible_forms.models import (
+    AbstractSessionFormSubmission,
+    AbstractSubmissionRevision,
+    StreamFormMixin,
+)
 
 from .blocks import BaseStreamBlock
 
@@ -640,3 +648,99 @@ class UserApprovalTask(Task):
     @classmethod
     def get_description(cls):
         return _("Only a specific user can approve this task")
+
+
+# -----------------------------------------------------------------------------
+# wagtail_flexible_forms
+# -----------------------------------------------------------------------------
+
+
+STREAMFORM_FIELDS = [
+    ("sf_singleline", wff_blocks.CharFieldBlock(group="Fields")),
+    ("sf_multiline", wff_blocks.TextFieldBlock(group="Fields")),
+    ("sf_number", wff_blocks.NumberFieldBlock(group="Fields")),
+    ("sf_checkboxes", wff_blocks.CheckboxesFieldBlock(group="Fields")),
+    ("sf_radios", wff_blocks.RadioButtonsFieldBlock(group="Fields")),
+    ("sf_dropdown", wff_blocks.DropdownFieldBlock(group="Fields")),
+    ("sf_checkbox", wff_blocks.CheckboxFieldBlock(group="Fields")),
+    ("sf_date", wff_blocks.DateFieldBlock(group="Fields")),
+    ("sf_time", wff_blocks.TimeFieldBlock(group="Fields")),
+    ("sf_datetime", wff_blocks.DateTimeFieldBlock(group="Fields")),
+    ("sf_image", wff_blocks.ImageFieldBlock(group="Fields")),
+    ("sf_file", wff_blocks.FileFieldBlock(group="Fields")),
+    ("text_markup", RichTextBlock(group="Other")),
+]
+
+
+class BakerySubmissionRevision(AbstractSubmissionRevision):
+    pass
+
+
+class BakerySessionFormSubmission(AbstractSessionFormSubmission):
+    @staticmethod
+    def get_revision_class():
+        return BakerySubmissionRevision
+
+
+class StreamFormPage(StreamFormMixin, Page):
+    """
+    A single-step StreamForm page using wagtail_flexible_forms.
+    """
+
+    template = "base/stream_form_page.html"
+    landing_page_template = "base/stream_form_page_landing.html"
+
+    intro = RichTextField(blank=True)
+    form_fields = StreamField(STREAMFORM_FIELDS, use_json_field=True)
+
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"),
+        FieldPanel("form_fields"),
+    ]
+
+    @staticmethod
+    def get_submission_class():
+        from wagtail.contrib.forms.models import FormSubmission
+
+        return FormSubmission
+
+    @staticmethod
+    def get_session_submission_class():
+        return BakerySessionFormSubmission
+
+
+STREAMFORM_STEP_BLOCKS = [
+    (
+        "sf_step",
+        wff_blocks.FormStepBlock(
+            [("form_fields", wff_blocks.FormFieldsBlock())]
+        ),
+    )
+]
+
+
+class MultiStepStreamFormPage(StreamFormMixin, Page):
+    """
+    A multi-step StreamForm page using wagtail_flexible_forms.
+    """
+
+    template = "base/stream_form_page.html"
+    landing_page_template = "base/stream_form_page_landing.html"
+
+    intro = RichTextField(blank=True)
+    form_fields = StreamField(STREAMFORM_STEP_BLOCKS, use_json_field=True)
+
+    content_panels = Page.content_panels + [
+        FieldPanel("intro"),
+        FieldPanel("form_fields"),
+    ]
+
+    @staticmethod
+    def get_submission_class():
+        from wagtail.contrib.forms.models import FormSubmission
+
+        return FormSubmission
+
+    @staticmethod
+    def get_session_submission_class():
+        return BakerySessionFormSubmission

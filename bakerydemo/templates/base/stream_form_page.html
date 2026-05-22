@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% load wagtailcore_tags navigation_tags %}
+
+{% block content %}
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1 class="index-header__title">{{ page.title }}</h1>
+            </div>
+            <div class="col-md-8 index-header__body-introduction">
+                {% if page.intro %}
+                    <p class="intro">{{ page.intro|richtext }}</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="row">
+            <div class="col-md-8 form-page">
+
+                {% if steps|length > 1 %}
+                    {% with last_step=steps|last %}
+                        <div class="form-page__progress">
+                            <p class="form-page__step-label">
+                                Step {{ step.index|add:"1" }} of {{ last_step.index|add:"1" }}
+                                {% if step.name %}- {{ step.name }}{% endif %}
+                            </p>
+                            <div class="progress">
+                                <div class="progress-bar"
+                                     role="progressbar"
+                                     style="width: {% widthratio step.index|add:"1" last_step.index|add:"1" 100 %}%"
+                                     aria-valuenow="{% widthratio step.index|add:"1" last_step.index|add:"1" 100 %}"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"
+                                     aria-label="Progress">
+                                </div>
+                            </div>
+                        </div>
+                    {% endwith %}
+                {% endif %}
+
+                <form action="{% pageurl page %}" method="POST" enctype="{{ form_enctype }}">
+                    {% csrf_token %}
+
+                    {% for item in markups_and_bound_fields %}
+                        {% if item.type == "markup" %}
+                            <div class="form-page__markup">
+                                {% include_block item.block %}
+                            </div>
+                        {% elif item.type == "field" %}
+                            <div class="form-page__field">
+                                {{ item.field.errors }}
+                                {{ item.field.label_tag }}{% if item.field.field.required %}<span class="required">*</span>{% endif %}
+
+                                {% if item.field.help_text %}
+                                    <p class="help">{{ item.field.help_text }}</p>
+                                {% endif %}
+
+                                {{ item.field }}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+
+                    <div class="form-page__actions">
+                        {% if step.has_prev %}
+                            <a class="btn btn-outline" href="{{ page.url }}?step={{ step.index }}">
+                                &larr; Previous
+                            </a>
+                        {% endif %}
+                        <button class="btn btn-primary" type="submit">
+                            {% if step.is_last %}Submit{% else %}Next &rarr;{% endif %}
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
+{% endblock content %}
