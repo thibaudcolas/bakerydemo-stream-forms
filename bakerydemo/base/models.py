@@ -45,6 +45,7 @@ from wagtail_flexible_forms.models import (
 )
 
 from .blocks import BaseStreamBlock
+from .form_blocks import BakeryCharFieldBlock
 
 # Allow filtering by collection
 Image.api_fields = [APIField("collection")]
@@ -657,6 +658,7 @@ class UserApprovalTask(Task):
 
 STREAMFORM_FIELDS = [
     ("sf_singleline", wff_blocks.CharFieldBlock(group="Fields")),
+    ("sf_styled_text", BakeryCharFieldBlock(group="Fields")),
     ("sf_multiline", wff_blocks.TextFieldBlock(group="Fields")),
     ("sf_number", wff_blocks.NumberFieldBlock(group="Fields")),
     ("sf_checkboxes", wff_blocks.CheckboxesFieldBlock(group="Fields")),

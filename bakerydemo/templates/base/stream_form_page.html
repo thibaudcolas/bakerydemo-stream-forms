@@ -50,7 +50,10 @@
                                 {% include_block item.block %}
                             </div>
                         {% elif item.type == "field" %}
-                            <div class="form-page__field">
+                            {% if item.block.value.settings.heading %}
+                                <h2 class="form-page__field-heading">{{ item.block.value.settings.heading }}</h2>
+                            {% endif %}
+                            <div class="form-page__field{% if item.block.value.settings.css_class %} {{ item.block.value.settings.css_class }}{% endif %}">
                                 {{ item.field.errors }}
                                 {{ item.field.label_tag }}{% if item.field.field.required %}<span class="required">*</span>{% endif %}
 
