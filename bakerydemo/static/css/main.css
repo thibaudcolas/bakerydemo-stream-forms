@@ -2099,3 +2099,7 @@ input[type='radio'] {
   max-height: 100vh;
   margin-inline: auto;
 }
+
+.form-control {
+  height: auto !important;
+}
